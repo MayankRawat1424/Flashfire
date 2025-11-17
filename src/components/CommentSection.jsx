@@ -4,11 +4,6 @@ import { useEffect, useState } from "react";
 import { listenComments, addComment } from "@/lib/postService";
 import { auth } from "@/firebase/firebase";
 
-/**
- * Props:
- *  - postId: string (required)
- *  - initiallyOpen: boolean (optional) — should comments be visible initially
- */
 export default function CommentSection({ postId, initiallyOpen = true }) {
   const [comments, setComments] = useState([]);
   const [visible, setVisible] = useState(initiallyOpen);
