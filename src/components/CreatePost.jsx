@@ -14,7 +14,6 @@ export default function CreatePost({ redirectAfter = null }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Basic client-side validation
   const validate = () => {
     if (!body.trim()) return "Post body cannot be empty.";
     if (body.length > 2000) return "Post body must be 2000 characters or less.";
@@ -26,47 +25,33 @@ export default function CreatePost({ redirectAfter = null }) {
     e.preventDefault();
     setError("");
     const v = validate();
-    if (v) {
-      setError(v);
-      return;
-    }
+    if (v) return setError(v);
 
-    if (!user) {
-      setError("You must be signed in to post.");
-      return;
-    }
+    if (!user) return setError("You must be signed in to post.");
 
     setLoading(true);
     try {
       await createPost({ title: title.trim(), body: body.trim() });
 
-      // Clear inputs (optimistic)
       setTitle("");
       setBody("");
 
-      // Optionally redirect to a page (e.g., / or /dashboard or single post if your createPost returns id)
-      if (redirectAfter) {
-        router.push(redirectAfter);
-      } else {
-        // refresh current route so feed shows new post (Next 13+)
-        router.refresh();
-      }
+      redirectAfter ? router.push(redirectAfter) : router.refresh();
     } catch (err) {
-      console.error("Create post error:", err);
       setError(err?.message || "Failed to create post.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Simple UI shown when user isn't signed in
+  // Not logged in
   if (!user) {
     return (
-      <div className="bg-white p-4 rounded shadow">
-        <h3 className="font-semibold mb-2">Create a post</h3>
-        <p className="text-sm text-gray-600 mb-3">
+      <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+        <h3 className="font-semibold text-gray-900 mb-2">Create a post</h3>
+        <p className="text-sm text-gray-600">
           Please{" "}
-          <a href="/signin" className="text-blue-600 underline">
+          <a href="/login" className="text-gray-900 font-medium underline">
             sign in
           </a>{" "}
           to create a post.
@@ -76,68 +61,81 @@ export default function CreatePost({ redirectAfter = null }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow">
-      <h3 className="font-semibold mb-3">Create a post</h3>
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-5"
+    >
+      {/* Header */}
+      <div>
+        <h3 className="text-lg font-semibold text-gray-900">Create a post</h3>
+        <p className="text-sm text-gray-500">
+          Share information, ask questions, or flag suspicious content.
+        </p>
+      </div>
 
+      {/* Error */}
       {error && (
-        <div role="alert" className="text-sm text-red-600 mb-3">
+        <div className="text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-md">
           {error}
         </div>
       )}
 
-      <label className="block mb-2">
-        <span className="text-sm text-gray-700">Title (optional)</span>
+      {/* Title */}
+      <div>
+        <label className="text-sm font-medium text-gray-700">
+          Title (optional)
+        </label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Short, descriptive title"
-          className="mt-1 block w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition"
           maxLength={300}
-          aria-label="Post title"
         />
-      </label>
+      </div>
 
-      <label className="block mb-3">
-        <span className="text-sm text-gray-700">Body</span>
+      {/* Body */}
+      <div>
+        <label className="text-sm font-medium text-gray-700">Body</label>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Write your post here..."
-          className="mt-1 block w-full rounded border px-3 py-2 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm min-h-[140px] focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition resize-none"
           required
           maxLength={2000}
-          aria-label="Post body"
         />
-      </label>
-
-      <div className="flex items-center justify-between gap-4">
-        <div className="text-sm text-gray-500">{body.length}/2000</div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="submit"
-            disabled={loading}
-            className={`px-4 py-2 rounded text-white ${
-              loading ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
-            }`}
-            aria-disabled={loading}
-          >
-            {loading ? "Posting…" : "Post"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTitle("");
-              setBody("");
-              setError("");
-            }}
-            className="px-3 py-2 rounded border hover:bg-gray-50"
-          >
-            Reset
-          </button>
+        <div className="text-xs text-gray-500 mt-1 text-right">
+          {body.length}/2000
         </div>
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            setTitle("");
+            setBody("");
+            setError("");
+          }}
+          className="text-sm text-gray-500 hover:text-gray-700 transition"
+        >
+          Reset
+        </button>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className={`px-5 py-2 text-sm font-medium rounded-md transition ${
+            loading
+              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+              : "bg-gray-900 text-white hover:bg-black"
+          }`}
+        >
+          {loading ? "Posting..." : "Post"}
+        </button>
       </div>
     </form>
   );
