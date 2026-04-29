@@ -38,9 +38,9 @@ export default function Sidebar({ selected, onSelect }) {
         </div>
 
         {/* Bottom Section (future area) */}
-        <div className="text-xs text-gray-400 px-2">
+        {/* <div className="text-xs text-gray-400 px-2">
           <p>More features coming soon</p>
-        </div>
+        </div> */}
       </div>
     </aside>
   );

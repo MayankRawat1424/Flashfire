@@ -5,7 +5,7 @@ import { createPost } from "@/lib/postService";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/context/AuthContext";
 
-export default function CreatePost({ redirectAfter = null }) {
+export default function CreatePost({ redirectAfter = null, onPostCreated }) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -40,6 +40,11 @@ export default function CreatePost({ redirectAfter = null }) {
 
       setTitle("");
       setBody("");
+
+      // ✅ CLOSE MODAL HERE
+      if (onPostCreated) {
+        onPostCreated();
+      }
 
       redirectAfter ? router.push(redirectAfter) : router.refresh();
     } catch (err) {
@@ -111,8 +116,8 @@ export default function CreatePost({ redirectAfter = null }) {
           className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition"
         >
           <option value="">Auto-detect</option>
-          <option value="Political">Political</option>
-          <option value="Tech">Tech</option>
+          <option value="Politics">Politics</option>
+          <option value="Technology">Technology</option>
           <option value="Health">Health</option>
           <option value="World">World</option>
           <option value="Science">Science</option>
