@@ -100,6 +100,20 @@ export default function PostCard({ post }) {
             </h3>
           )}
 
+          {(localPost.category || localPost.manualCategory) && (
+            <div className="mt-2">
+              <span
+                className={`inline-block text-xs font-medium px-2 py-1 rounded ${
+                  localPost.manualCategory
+                    ? "bg-purple-100 text-purple-700" // user-selected
+                    : "bg-blue-100 text-blue-700" // auto-detected
+                }`}
+              >
+                {localPost.manualCategory || localPost.category}
+              </span>
+            </div>
+          )}
+
           {/* Body */}
           <p
             onClick={() => router.push(`/post/${post.id}`)}

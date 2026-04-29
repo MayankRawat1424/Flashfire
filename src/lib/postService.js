@@ -79,7 +79,11 @@ import { db, auth } from "@/firebase/firebase";
 //   return postRef.id;
 // }
 
-export async function createPost({ title = "", body = "" }) {
+export async function createPost({
+  title = "",
+  body = "",
+  manualCategory = "",
+}) {
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated");
 
@@ -92,7 +96,7 @@ export async function createPost({ title = "", body = "" }) {
     authorId: user.uid,
     authorEmail: user.email || "",
     createdAt: serverTimestamp(),
-
+    manualCategory: manualCategory || null,
     verdict: "Pending",
     confidence: 0,
     supportingArticles: [],

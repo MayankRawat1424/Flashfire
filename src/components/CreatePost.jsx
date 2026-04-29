@@ -13,6 +13,7 @@ export default function CreatePost({ redirectAfter = null }) {
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [manualCategory, setManualCategory] = useState("");
 
   const validate = () => {
     if (!body.trim()) return "Post body cannot be empty.";
@@ -31,7 +32,11 @@ export default function CreatePost({ redirectAfter = null }) {
 
     setLoading(true);
     try {
-      await createPost({ title: title.trim(), body: body.trim() });
+      await createPost({
+        title: title.trim(),
+        body: body.trim(),
+        manualCategory,
+      });
 
       setTitle("");
       setBody("");
@@ -93,6 +98,26 @@ export default function CreatePost({ redirectAfter = null }) {
           className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition"
           maxLength={300}
         />
+      </div>
+
+      <div>
+        <label className="text-sm font-medium text-gray-700">
+          Category (optional)
+        </label>
+
+        <select
+          value={manualCategory}
+          onChange={(e) => setManualCategory(e.target.value)}
+          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition"
+        >
+          <option value="">Auto-detect</option>
+          <option value="Political">Political</option>
+          <option value="Tech">Tech</option>
+          <option value="Health">Health</option>
+          <option value="World">World</option>
+          <option value="Science">Science</option>
+          <option value="Finance">Finance</option>
+        </select>
       </div>
 
       {/* Body */}
