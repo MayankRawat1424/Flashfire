@@ -6,7 +6,7 @@ import os
 
 model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
 
-api = NewsApiClient(api_key="ae5706d173df4cf88a7886c7afe3856b") ## set env later
+api = NewsApiClient(api_key="*****************************") ## set env later
 
 def kw(text, n=10):
     words = re.findall(r'\b\w+\b', text.lower())
