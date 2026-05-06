@@ -40,7 +40,7 @@ export async function createPost({
     dislikes: {},
   });
 
-  //  Step 2: Verify in background
+  //   Step 2: Verify in background
   verifyPost(postRef.id, title, body);
 
   return postRef.id;
