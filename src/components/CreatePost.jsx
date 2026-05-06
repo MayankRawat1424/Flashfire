@@ -40,8 +40,8 @@ export default function CreatePost({ redirectAfter = null, onPostCreated }) {
 
       setTitle("");
       setBody("");
+      setManualCategory("");
 
-      // ✅ CLOSE MODAL HERE
       if (onPostCreated) {
         onPostCreated();
       }

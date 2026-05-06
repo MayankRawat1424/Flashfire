@@ -122,7 +122,7 @@ export default function PostCard({ post }) {
             {localPost.body}
           </p>
 
-          {/* 🔍 Verification Section */}
+          {/* Verification Section */}
           {localPost.verdict && localPost.verdict !== "Unknown" && (
             <div className="mt-4 p-3 rounded-lg border bg-gray-50">
               <div className="flex items-center justify-between">

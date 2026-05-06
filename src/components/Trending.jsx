@@ -2,12 +2,11 @@
 import { useRouter } from "next/navigation";
 
 export default function RightSidebar({ posts = [] }) {
-  // 🔥 Calculate score (likes - dislikes)
   const getScore = (post) =>
     Object.keys(post.likes || {}).length -
     Object.keys(post.dislikes || {}).length;
 
-  // 🔥 Group by category
+  // Group by category
   const categoryMap = {};
   const router = useRouter();
   posts.forEach((post) => {

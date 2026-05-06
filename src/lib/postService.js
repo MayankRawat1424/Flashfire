@@ -13,72 +13,6 @@ import {
 } from "firebase/firestore";
 import { db, auth } from "@/firebase/firebase";
 
-// CREATE POST
-// export async function createPost({ title = "", body = "" }) {
-//   const user = auth.currentUser;
-//   if (!user) throw new Error("Not authenticated");
-
-//   const postRef = doc(collection(db, "posts"));
-
-//   await setDoc(postRef, {
-//     title,
-//     body,
-//     authorId: user.uid,
-//     authorEmail: user.email || "",
-//     createdAt: serverTimestamp(),
-//     likes: {},
-//     dislikes: {},
-//   });
-
-//   return postRef.id;
-// }
-
-// export async function createPost({ title = "", body = "" }) {
-//   const user = auth.currentUser;
-//   if (!user) throw new Error("Not authenticated");
-
-//   const postRef = doc(collection(db, "posts"));
-
-//   // 🔹 Step 1: Call your FastAPI backend
-//   let verification = null;
-
-//   try {
-//     const res = await fetch("http://127.0.0.1:8000/verify", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({
-//         text: `${title} ${body}`,
-//       }),
-//     });
-
-//     verification = await res.json();
-//   } catch (err) {
-//     console.error("Verification API failed:", err);
-//   }
-
-//   // 🔹 Step 2: Store everything in Firebase
-//   await setDoc(postRef, {
-//     title,
-//     body,
-//     authorId: user.uid,
-//     authorEmail: user.email || "",
-//     createdAt: serverTimestamp(),
-
-//     // 🔥 NEW FIELDS
-//     verification: verification || null,
-//     verdict: verification?.verdict || "Unknown",
-//     confidence: verification?.top_score || 0,
-//     supportingArticles: verification?.articles || [],
-
-//     likes: {},
-//     dislikes: {},
-//   });
-
-//   return postRef.id;
-// }
-
 export async function createPost({
   title = "",
   body = "",
@@ -89,7 +23,7 @@ export async function createPost({
 
   const postRef = doc(collection(db, "posts"));
 
-  // 🔹 Step 1: Create post immediately
+  //  Step 1: Create post immediately
   await setDoc(postRef, {
     title,
     body,
@@ -106,7 +40,7 @@ export async function createPost({
     dislikes: {},
   });
 
-  // 🔹 Step 2: Verify in background
+  //  Step 2: Verify in background
   verifyPost(postRef.id, title, body);
 
   return postRef.id;
@@ -114,9 +48,6 @@ export async function createPost({
 
 async function verifyPost(postId, title, body) {
   try {
-    const controller = new AbortController();
-    setTimeout(() => controller.abort(), 8000);
-
     const res = await fetch("http://127.0.0.1:8000/verify", {
       method: "POST",
       headers: {
@@ -125,8 +56,11 @@ async function verifyPost(postId, title, body) {
       body: JSON.stringify({
         text: `${title} ${body}`,
       }),
-      signal: controller.signal,
     });
+
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
 
     const data = await res.json();
 
@@ -135,9 +69,10 @@ async function verifyPost(postId, title, body) {
     await setDoc(
       ref,
       {
-        verdict: data.verdict,
-        confidence: data.top_score,
-        supportingArticles: data.articles,
+        category: data.category ?? "Unknown",
+        verdict: data.verdict ?? "Unknown",
+        confidence: data.top_score ?? 0,
+        supportingArticles: data.articles ?? [],
         verificationStatus: "done",
       },
       { merge: true },
